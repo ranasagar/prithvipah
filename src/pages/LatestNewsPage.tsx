@@ -133,7 +133,7 @@ export default function LatestNewsPage() {
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Header />
       
-      <main className="flex-grow py-12">
+      <main className="flex-grow pb-12">
         <div className="container-custom">
           <div className="flex flex-col gap-8">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">

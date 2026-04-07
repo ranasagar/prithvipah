@@ -21,7 +21,7 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Header />
-      <main className="flex-grow py-20">
+      <main className="flex-grow pb-20">
         <div className="container-custom max-w-4xl">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}

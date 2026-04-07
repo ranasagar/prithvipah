@@ -22,7 +22,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-slate-50">
       <Header />
       
-      <main className="py-16 md:py-24 container-custom">
+      <main className="pb-16 md:pb-24 container-custom">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

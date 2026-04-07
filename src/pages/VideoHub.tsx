@@ -89,7 +89,7 @@ const VideoRow = ({ title, videos, onPlay, watchlist, onToggleWatchlist }: {
       viewport={{ once: true, margin: "-50px" }}
       className="flex flex-col gap-4 group/row relative"
     >
-      <h3 className="text-xl font-black text-white px-8 md:px-16 uppercase tracking-widest flex items-center gap-2">
+      <h3 className="text-xl font-black text-white px-4 md:px-16 uppercase tracking-widest flex items-center gap-2">
         <motion.div
           animate={{ height: [16, 24, 16] }}
           transition={{ repeat: Infinity, duration: 2 }}
@@ -111,7 +111,7 @@ const VideoRow = ({ title, videos, onPlay, watchlist, onToggleWatchlist }: {
         <div
           ref={rowRef}
           onScroll={handleScroll}
-          className="flex gap-4 overflow-x-auto px-8 md:px-16 pb-8 no-scrollbar scroll-smooth snap-x"
+          className="flex gap-4 overflow-x-auto px-4 md:px-16 pb-8 no-scrollbar scroll-smooth snap-x"
         >
           {videos.map((video) => (
             <VideoCard
@@ -216,7 +216,7 @@ const ShortsRow = ({ videos }: { videos: YouTubeVideo[] }) => {
       {/* Decorative background pulse */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[120px] -z-10" />
 
-      <h3 className="text-2xl font-black text-white px-8 md:px-16 uppercase tracking-tight flex items-center gap-6">
+      <h3 className="text-2xl font-black text-white px-4 md:px-16 uppercase tracking-tight flex items-center gap-6">
         <motion.div
           animate={{
             rotate: [0, 10, -10, 0],
@@ -233,7 +233,7 @@ const ShortsRow = ({ videos }: { videos: YouTubeVideo[] }) => {
         </div>
       </h3>
 
-      <div className="flex gap-6 overflow-x-auto px-8 md:px-16 no-scrollbar snap-x">
+      <div className="flex gap-6 overflow-x-auto px-4 md:px-16 no-scrollbar snap-x">
         {videos.map((video) => (
           <motion.div
             key={video.id}
@@ -375,23 +375,55 @@ export default function VideoHub() {
     <div className="min-h-screen bg-[#0a0a0b] flex flex-col">
       <Header />
 
-      <main className="flex-grow pt-[100px] md:pt-[110px] pb-20">
+      <main className="flex-grow pb-20">
         <div className="flex px-4 md:px-0">
           {/* Sidebar */}
-          <aside className="w-64 hidden xl:flex flex-col sticky top-[100px] md:top-[110px] self-start px-8 pt-10 gap-10 h-[calc(100vh-180px)]">
+          <aside className="w-64 hidden xl:flex flex-col sticky top-[100px] self-start px-8 pt-10 gap-10 h-[calc(100vh-180px)] overflow-y-auto no-scrollbar">
             <nav className="flex flex-col gap-6">
-              {[
-                { name: 'Home', icon: LayoutDashboard, ref: heroRef },
-                { name: 'Trending', icon: TrendingUp, ref: trendingRef },
-                { name: 'Watchlist', icon: Star, ref: watchlistRef },
-              ].map((tab) => (
+              <button
+                onClick={() => scrollToSection(heroRef)}
+                className={`flex items-center gap-4 text-xs font-black uppercase tracking-widest transition-colors ${activeTab === 'Home' ? 'text-primary' : 'text-slate-500 hover:text-white'}`}
+              >
+                <LayoutDashboard size={20} fill={activeTab === 'Home' ? "currentColor" : "none"} />
+                गृहपृष्ठ
+              </button>
+              
+              <button
+                onClick={() => scrollToSection(trendingRef)}
+                className={`flex items-center gap-4 text-xs font-black uppercase tracking-widest transition-colors ${activeTab === 'Trending' ? 'text-primary' : 'text-slate-500 hover:text-white'}`}
+              >
+                <TrendingUp size={20} />
+                ट्रेन्डिङ
+              </button>
+
+              <button
+                onClick={() => scrollToSection(watchlistRef)}
+                className={`flex items-center gap-4 text-xs font-black uppercase tracking-widest transition-colors ${activeTab === 'Watchlist' ? 'text-primary' : 'text-slate-500 hover:text-white'}`}
+              >
+                <Star size={20} fill={activeTab === 'Watchlist' ? "currentColor" : "none"} />
+                वाचलिस्ट
+              </button>
+
+              <div className="h-px bg-white/5 my-2"></div>
+              
+              <h5 className="text-[10px] font-black text-slate-600 uppercase tracking-[0.2em] mb-2">Categories</h5>
+              
+              {Object.entries(rows).map(([title, videos]) => (
                 <button
-                  key={tab.name}
-                  onClick={() => scrollToSection(tab.ref)}
-                  className={`flex items-center gap-4 text-xs font-black uppercase tracking-widest transition-colors ${activeTab === tab.name ? 'text-primary' : 'text-slate-500 hover:text-white'}`}
+                  key={title}
+                  onClick={() => {
+                    const section = document.getElementById(`section-${title}`);
+                    if (section) {
+                      const headerOffset = 150;
+                      const elementPosition = section.getBoundingClientRect().top;
+                      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+                    }
+                  }}
+                  className="flex items-center gap-4 text-xs font-bold text-slate-400 hover:text-white transition-colors text-left uppercase tracking-tight"
                 >
-                  <tab.icon size={20} fill={activeTab === tab.name ? "currentColor" : "none"} />
-                  {tab.name}
+                  <div className="w-1.5 h-1.5 bg-primary rounded-full shrink-0" />
+                  {title}
                 </button>
               ))}
             </nav>
@@ -433,7 +465,7 @@ export default function VideoHub() {
                     <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0b] via-[#0a0a0b]/40 to-transparent" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0b] via-transparent to-transparent" />
 
-                    <div className="absolute bottom-20 left-8 md:left-16 max-w-3xl flex flex-col gap-6">
+                    <div className="absolute bottom-10 md:bottom-20 left-4 md:left-16 max-w-3xl flex flex-col gap-4 md:gap-6">
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -450,7 +482,7 @@ export default function VideoHub() {
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 }}
-                        className="text-5xl md:text-8xl font-black text-white tracking-tighter leading-[0.85]"
+                        className="text-3xl md:text-5xl lg:text-8xl font-black text-white tracking-tighter leading-[0.95] md:leading-[0.85]"
                       >
                         {featuredVideos[currentHeroIndex].title}
                       </motion.h2>
@@ -459,7 +491,7 @@ export default function VideoHub() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.4 }}
-                        className="text-slate-400 font-medium text-lg max-w-xl line-clamp-2"
+                        className="text-slate-400 font-medium text-base md:text-lg max-w-xl line-clamp-2"
                       >
                         {featuredVideos[currentHeroIndex].description || "Discover the untold stories of Nepal through the lens of Prithvi Path Media. A cinematic journey into reality."}
                       </motion.p>
@@ -468,19 +500,19 @@ export default function VideoHub() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.5 }}
-                        className="flex flex-wrap items-center gap-4 mt-4"
+                        className="flex flex-wrap items-center gap-3 md:gap-4 mt-2 md:mt-4"
                       >
                         <button
                           onClick={() => setActiveVideo(featuredVideos[currentHeroIndex])}
-                          className="bg-primary text-white px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest flex items-center gap-3 shadow-2xl shadow-primary/40 hover:scale-105 active:scale-95 transition-all"
+                          className="bg-primary text-white px-6 md:px-10 py-4 md:py-5 rounded-2xl font-black text-[10px] md:text-sm uppercase tracking-widest flex items-center gap-2 md:gap-3 shadow-2xl shadow-primary/40 hover:scale-105 active:scale-95 transition-all"
                         >
-                          <Play size={20} fill="currentColor" /> Watch Now
+                          <Play size={18} fill="currentColor" /> Watch Now
                         </button>
                         <button
                           onClick={() => toggleWatchlist(featuredVideos[currentHeroIndex].id || "")}
-                          className={`px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest border transition-all ${watchlist.includes(featuredVideos[currentHeroIndex].id || "") ? 'bg-primary text-white border-primary' : 'bg-white/10 backdrop-blur-md text-white border-white/5 hover:bg-white/20'}`}
+                          className={`px-6 md:px-10 py-4 md:py-5 rounded-2xl font-black text-[10px] md:text-sm uppercase tracking-widest border transition-all ${watchlist.includes(featuredVideos[currentHeroIndex].id || "") ? 'bg-primary text-white border-primary' : 'bg-white/10 backdrop-blur-md text-white border-white/5 hover:bg-white/20'}`}
                         >
-                          {watchlist.includes(featuredVideos[currentHeroIndex].id || "") ? "Saved to Watchlist" : "Add to Watchlist"}
+                          {watchlist.includes(featuredVideos[currentHeroIndex].id || "") ? "Saved" : "Add to Watchlist"}
                         </button>
                       </motion.div>
                     </div>
@@ -537,7 +569,7 @@ export default function VideoHub() {
             )}
 
             {/* Discover Hub (Search & Filters) */}
-            <section ref={trendingRef} className="px-8 md:px-16 flex flex-col md:flex-row items-center justify-between gap-8 py-10 bg-white/[0.02] mx-8 md:mx-16 rounded-[3rem] border border-white/5">
+            <section ref={trendingRef} className="px-4 md:px-16 flex flex-col md:flex-row items-center justify-between gap-8 py-10 bg-white/[0.02] mx-4 md:mx-16 rounded-[2rem] md:rounded-[3rem] border border-white/5">
               <div className="flex flex-col gap-2">
                 <h3 className="text-2xl font-black text-white uppercase tracking-tight">Discovery Hub</h3>
                 <p className="text-[10px] font-black text-slate-600 uppercase tracking-[0.3em]">Curated by AI & Human Experts</p>
@@ -572,7 +604,7 @@ export default function VideoHub() {
                 </div>
               ) : (
                 <>
-                  <div ref={watchlistRef} className={watchlist.length === 0 ? 'hidden' : ''}>
+                  <div ref={watchlistRef} id="section-My Watchlist" className={watchlist.length === 0 ? 'hidden' : ''}>
                     <VideoRow
                       title="My Watchlist"
                       videos={allVideos.filter(v => watchlist.includes(v.id || ""))}
@@ -583,10 +615,14 @@ export default function VideoHub() {
                   </div>
                   {Object.entries(rows).map(([title, videos]) => (
                     title === 'Shorts' ? (
-                      videos.length > 0 && <ShortsRow key={title} videos={videos} />
+                      videos.length > 0 && (
+                        <div key={title} id="section-Shorts">
+                          <ShortsRow videos={videos} />
+                        </div>
+                      )
                     ) : (
                       videos.length > 0 && (
-                        <div key={title} ref={title === 'Trending Now' ? trendingRef : null}>
+                        <div key={title} id={`section-${title}`} ref={title === 'Trending Now' ? trendingRef : null}>
                           <VideoRow
                             title={title}
                             videos={videos}

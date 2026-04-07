@@ -55,7 +55,7 @@ export default function SearchPage() {
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Header />
       
-      <main className="flex-grow py-12">
+      <main className="flex-grow pb-12">
         <div className="container-custom max-w-5xl">
           <div className="flex flex-col gap-8">
             <div className="flex flex-col gap-2">

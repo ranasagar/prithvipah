@@ -106,7 +106,7 @@ export default function HomePage() {
       );
       const snapshot = await getDocs(q);
       const articles = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Article));
-      
+
       setMostReadNews(articles);
     };
 
@@ -159,7 +159,7 @@ export default function HomePage() {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-grow py-12">
+        <main className="flex-grow pb-12">
           <div className="container-custom">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
               <div className="lg:col-span-8">
@@ -173,7 +173,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-              <div className="lg:col-span-8 flex flex-col gap-16">
+              <div className="lg:col-span-8 flex flex-col gap-10">
                 <CategoryBlockSkeleton />
                 <CategoryBlockSkeleton />
               </div>
@@ -189,17 +189,16 @@ export default function HomePage() {
   }
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       className="min-h-screen flex flex-col"
     >
       <Header />
-      
-      <main className="flex-grow py-12">
+      <main className="flex-grow pb-12">
         <div className="container-custom">
           {/* Hero Slider Section */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
             {/* Featured Slider (Left) */}
             <div className="lg:col-span-8 relative group">
               <div className="relative aspect-[16/9] md:aspect-[16/8] overflow-hidden rounded-3xl shadow-2xl bg-slate-900">
@@ -214,8 +213,8 @@ export default function HomePage() {
                       className="absolute inset-0"
                     >
                       <Link to={`/article/${featuredArticles[currentSlide].id}`} className="block w-full h-full group">
-                        <motion.img 
-                          src={featuredArticles[currentSlide].featuredImage} 
+                        <motion.img
+                          src={featuredArticles[currentSlide].featuredImage}
                           alt={featuredArticles[currentSlide].title}
                           initial={{ scale: 1.1 }}
                           animate={{ scale: 1 }}
@@ -225,7 +224,7 @@ export default function HomePage() {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent p-8 md:p-12 flex flex-col justify-end gap-4">
                           <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors duration-500"></div>
-                          <motion.span 
+                          <motion.span
                             initial={{ y: 20, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ delay: 0.2 }}
@@ -233,7 +232,7 @@ export default function HomePage() {
                           >
                             विशेष समाचार
                           </motion.span>
-                          <motion.h2 
+                          <motion.h2
                             initial={{ y: 20, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ delay: 0.3 }}
@@ -241,7 +240,7 @@ export default function HomePage() {
                           >
                             {featuredArticles[currentSlide].title}
                           </motion.h2>
-                          <motion.div 
+                          <motion.div
                             initial={{ y: 20, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ delay: 0.4 }}
@@ -269,8 +268,8 @@ export default function HomePage() {
                 {/* Indicators */}
                 <div className="absolute bottom-8 left-8 flex gap-2 z-10">
                   {featuredArticles.map((_, i) => (
-                    <button 
-                      key={i} 
+                    <button
+                      key={i}
                       onClick={() => setCurrentSlide(i)}
                       className={`h-1.5 rounded-full transition-all ${i === currentSlide ? 'w-8 bg-primary' : 'w-2 bg-white/30'}`}
                     />
@@ -289,15 +288,14 @@ export default function HomePage() {
                   <TrendingUp size={20} />
                 </Link>
               </div>
-              
+
               <div className="flex bg-slate-100 p-1 rounded-xl">
                 {(["day", "week", "year"] as const).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setMostReadTab(tab)}
-                    className={`flex-1 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
-                      mostReadTab === tab ? "bg-white text-primary shadow-sm" : "text-slate-400 hover:text-slate-600"
-                    }`}
+                    className={`flex-1 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${mostReadTab === tab ? "bg-white text-primary shadow-sm" : "text-slate-400 hover:text-slate-600"
+                      }`}
                   >
                     {tab === "day" ? "आज" : tab === "week" ? "यो हप्ता" : "यो वर्ष"}
                   </button>
@@ -336,25 +334,25 @@ export default function HomePage() {
 
           {/* Main Content Area */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            <div className="lg:col-span-8 flex flex-col gap-16">
+            <div className="lg:col-span-8 flex flex-col gap-10">
               <LatestPostsBlock initialArticles={latestNews} />
 
               {/* Dynamic Categories (First 2) */}
               {categories.slice(0, 2).map((cat) => (
                 <div key={cat.id} id={`category-${cat.slug}`}>
-                  <CategoryBlock 
-                    category={cat} 
-                    articles={categoryArticles[cat.slug] || []} 
+                  <CategoryBlock
+                    category={cat}
+                    articles={categoryArticles[cat.slug] || []}
                   />
                 </div>
               ))}
-              
+
               {/* Mid-page Ad Banner */}
-              <AdBanner position="homepage_mid" className="my-8" />
+              <AdBanner position="homepage_mid" className="my-6" />
             </div>
 
             <div className="lg:col-span-4">
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
@@ -368,27 +366,27 @@ export default function HomePage() {
 
         {/* Multimedia Zone */}
         <motion.div
-           initial={{ opacity: 0, y: 30 }}
-           whileInView={{ opacity: 1, y: 0 }}
-           viewport={{ once: true, margin: "-100px" }}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
         >
           <MultimediaZone articles={videoNews} />
         </motion.div>
 
         {/* Remaining Dynamic Categories */}
-        <div className="container-custom mt-16">
-          <div className="flex flex-col gap-16">
+        <div className="container-custom mt-10">
+          <div className="flex flex-col gap-10">
             {categories.slice(2).map((cat) => (
-              <motion.div 
-                key={cat.id} 
+              <motion.div
+                key={cat.id}
                 id={`category-${cat.slug}`}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
               >
-                <CategoryBlock 
-                  category={cat} 
-                  articles={categoryArticles[cat.slug] || []} 
+                <CategoryBlock
+                  category={cat}
+                  articles={categoryArticles[cat.slug] || []}
                 />
               </motion.div>
             ))}

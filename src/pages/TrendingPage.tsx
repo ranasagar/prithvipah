@@ -48,7 +48,7 @@ export default function TrendingPage() {
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Header />
       
-      <main className="flex-grow py-12">
+      <main className="flex-grow pb-12">
         <div className="container-custom">
           {/* Page Header */}
           <div className="flex flex-col gap-4 mb-12">

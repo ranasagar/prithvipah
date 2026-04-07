@@ -42,7 +42,7 @@ export default function DistrictPage() {
     <div className="min-h-screen flex flex-col bg-white">
       <Header />
       
-      <main className="flex-grow py-12">
+      <main className="flex-grow pb-12">
         <div className="container-custom">
           {/* Breadcrumbs */}
           <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-12">

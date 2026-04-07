@@ -136,7 +136,7 @@ export default function ChautariPage() {
     <div className="min-h-screen flex flex-col bg-slate-50/50">
       <Header />
 
-      <main className="flex-grow py-12">
+      <main className="flex-grow pb-12">
         <div className="container-custom max-w-6xl">
           {/* Hero Section */}
           <section className="mb-12 flex flex-col md:flex-row items-center justify-between gap-8 bg-white p-8 md:p-12 rounded-[3.5rem] shadow-2xl shadow-slate-200 border border-slate-100 overflow-hidden relative group">

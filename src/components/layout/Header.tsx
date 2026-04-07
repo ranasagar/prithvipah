@@ -243,6 +243,14 @@ export default function Header() {
                   </Link>
                 </li>
               ))}
+                <li key="latest">
+                  <Link 
+                    to="/latest" 
+                    className="text-xs font-black text-slate-800 hover:text-primary transition-colors uppercase flex items-center gap-1"
+                  >
+                    <Clock size={14} /> ताजा समाचार
+                  </Link>
+                </li>
                 <li key="videos">
                   <Link 
                     to="/videos" 
@@ -480,6 +488,13 @@ export default function Header() {
               {cat.name}
             </Link>
           ))}
+          <Link 
+            to="/latest"
+            className="text-lg font-bold text-slate-900 py-2 border-b border-slate-50 flex items-center gap-2"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Clock size={20} className="text-primary" /> ताजा समाचार
+          </Link>
           <Link 
             to="/videos"
             className="text-lg font-bold text-slate-900 py-2 border-b border-slate-50 flex items-center gap-2"

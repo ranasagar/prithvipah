@@ -48,21 +48,57 @@ export default function ContactPage() {
     <div className="min-h-screen bg-slate-50">
       <Header />
       
-      <main className="py-16 md:py-24 container-custom">
+      <main className="pb-16 md:pb-24 container-custom">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* ... (rest of the left side) ... */}
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="flex flex-col gap-8"
           >
-            {/* ... (rest of the left side) ... */}
+            <div className="flex flex-col gap-4">
+              <h1 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight leading-tight">हामीलाई सम्पर्क गर्नुहोस्</h1>
+              <p className="text-lg text-slate-500 font-medium leading-relaxed">
+                {settings.contactUs || "तपाईंका जिज्ञासा, सुझाव वा समाचारका लागि हामीलाई तलको ठेगानामा सम्पर्क गर्न सक्नुहुन्छ। हामी तपाईंको प्रतिक्रियाको प्रतीक्षामा छौँ।"}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
+              <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm flex items-center gap-6 group hover:shadow-md transition-all">
+                <div className="w-14 h-14 bg-primary/10 text-primary rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <MapPin size={28} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">कार्यालय</span>
+                  <span className="text-sm font-bold text-slate-700">{settings.address || "काठमाडौं, नेपाल"}</span>
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm flex items-center gap-6 group hover:shadow-md transition-all">
+                <div className="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Phone size={28} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">फोन नम्बर</span>
+                  <span className="text-sm font-bold text-slate-700">{settings.contactPhone || "+९७७-०१-XXXXXXX"}</span>
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm flex items-center gap-6 group hover:shadow-md transition-all">
+                <div className="w-14 h-14 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Mail size={28} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">इमेल</span>
+                  <span className="text-sm font-bold text-slate-700">{settings.contactEmail || "info@prithvipath.com"}</span>
+                </div>
+              </div>
+            </div>
           </motion.div>
 
           <motion.div 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="bg-white rounded-[3rem] p-10 md:p-12 shadow-2xl shadow-slate-200 border border-slate-100"
+            className="bg-white rounded-[3rem] p-6 mobile:p-8 md:p-12 shadow-2xl shadow-slate-200 border border-slate-100"
           >
             <h3 className="text-2xl font-black text-slate-900 mb-8">हामीलाई सन्देश पठाउनुहोस्</h3>
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
@@ -109,6 +145,7 @@ export default function ContactPage() {
               {status === "error" && <p className="text-red-600 font-bold text-center">सन्देश पठाउन असफल भयो।</p>}
             </form>
           </motion.div>
+
         </div>
       </main>
 

@@ -10,9 +10,84 @@ import Footer from "@/src/components/layout/Footer";
 import NepaliInput from "@/src/components/ui/NepaliInput";
 import VoteButtons from "@/src/components/chautari/VoteButtons";
 import { createNotification } from "@/src/lib/notifications";
-import type { ChautariPost, ChautariComment } from "@/src/types";
-import { motion, AnimatePresence } from "motion/react";
 import { X } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
+import type { ChautariPost, ChautariComment } from "@/src/types";
+
+interface CommentWithReplies extends ChautariComment {
+  replies: CommentWithReplies[];
+}
+
+const buildCommentTree = (flatComments: ChautariComment[]) => {
+  const commentMap: { [key: string]: CommentWithReplies } = {};
+  const tree: CommentWithReplies[] = [];
+
+  flatComments.forEach(comment => {
+    commentMap[comment.id] = { ...comment, replies: [] };
+  });
+
+  flatComments.forEach(comment => {
+    if (comment.parentId && commentMap[comment.parentId]) {
+      commentMap[comment.parentId].replies.push(commentMap[comment.id]);
+    } else {
+      tree.push(commentMap[comment.id]);
+    }
+  });
+
+  return tree;
+};
+
+const CommentItem = ({ 
+  comment, 
+  onReply 
+}: { 
+  comment: CommentWithReplies; 
+  onReply: (comment: ChautariComment) => void;
+}) => {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="bg-white p-6 rounded-3xl border border-slate-50 shadow-sm flex gap-4 transition-all hover:shadow-md animate-in fade-in slide-in-from-bottom-2">
+        <Link to={`/profile/${comment.authorId}`} className="w-10 h-10 shrink-0 rounded-xl bg-slate-50 overflow-hidden border-2 border-white shadow-sm flex items-center justify-center">
+          {comment.authorPhoto ? <img src={comment.authorPhoto} alt="" className="w-full h-full object-cover" /> : <UserIcon size={18} className="text-slate-300" />}
+        </Link>
+        <div className="flex flex-col gap-2 flex-grow">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Link to={`/profile/${comment.authorId}`} className="text-xs font-black text-slate-900 hover:text-primary transition-colors">{comment.authorName}</Link>
+              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                {formatDate(comment.createdAt)}
+              </span>
+            </div>
+            <button 
+              onClick={() => onReply(comment)}
+              className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
+            >
+              जवाफ दिनुहोस्
+            </button>
+          </div>
+          <div className="flex flex-col gap-1">
+            {comment.replyToName && (
+              <span className="text-[10px] font-bold text-primary bg-primary/5 w-fit px-2 py-0.5 rounded-full mb-1 flex items-center gap-1">
+                <MessageCircle size={10} /> @{comment.replyToName} लाई जवाफ
+              </span>
+            )}
+            <p className="text-sm text-slate-600 leading-relaxed">
+              {comment.content}
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      {comment.replies.length > 0 && (
+        <div className="pl-4 md:pl-8 border-l-2 border-slate-100 flex flex-col gap-6 ml-5">
+          {comment.replies.map(reply => (
+            <CommentItem key={reply.id} comment={reply} onReply={onReply} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export default function ChautariPostPage() {
   const { id } = useParams();
@@ -199,7 +274,7 @@ export default function ChautariPostPage() {
     <div className="min-h-screen flex flex-col bg-slate-50/50">
       <Header />
 
-      <main className="flex-grow py-12">
+      <main className="flex-grow pb-12">
         <div className="container-custom max-w-4xl">
           <Link to="/chautari" className="inline-flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest hover:text-primary transition-colors mb-8 group">
             <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> चौतारीमा फर्कनुहोस्
@@ -402,43 +477,17 @@ export default function ChautariPostPage() {
             )}
 
             {/* Comments List */}
-            <div className="flex flex-col gap-6 pt-12 border-t border-slate-100">
+            <div className="flex flex-col gap-8 pt-12 border-t border-slate-100">
                {comments.length > 0 ? (
-                 comments.map((comment) => (
-                   <div key={comment.id} className="bg-white p-6 rounded-3xl border border-slate-50 shadow-sm flex gap-4 transition-all hover:shadow-md animate-in fade-in slide-in-from-bottom-2">
-                      <Link to={`/profile/${comment.authorId}`} className="w-10 h-10 shrink-0 rounded-xl bg-slate-50 overflow-hidden border-2 border-white shadow-sm flex items-center justify-center">
-                        {comment.authorPhoto ? <img src={comment.authorPhoto} alt="" className="w-full h-full object-cover" /> : <UserIcon size={18} className="text-slate-300" />}
-                      </Link>
-                      <div className="flex flex-col gap-2 flex-grow">
-                          <div className="flex items-center justify-between">
-                             <div className="flex items-center gap-3">
-                                <Link to={`/profile/${comment.authorId}`} className="text-xs font-black text-slate-900 hover:text-primary transition-colors">{comment.authorName}</Link>
-                                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                                   {formatDate(comment.createdAt)}
-                                </span>
-                             </div>
-                             <button 
-                                onClick={() => {
-                                  setReplyingTo(comment);
-                                  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-                                }}
-                                className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline"
-                             >
-                                जवाफ दिनुहोस्
-                             </button>
-                          </div>
-                          <div className="flex flex-col gap-1">
-                            {comment.replyToName && (
-                              <span className="text-[10px] font-bold text-primary bg-primary/5 w-fit px-2 py-0.5 rounded-full mb-1 flex items-center gap-1">
-                                <MessageCircle size={10} /> @{comment.replyToName} लाई जवाफ
-                              </span>
-                            )}
-                            <p className="text-sm text-slate-600 leading-relaxed">
-                              {comment.content}
-                            </p>
-                          </div>
-                      </div>
-                   </div>
+                 buildCommentTree(comments).map((commentTree) => (
+                   <CommentItem 
+                     key={commentTree.id} 
+                     comment={commentTree} 
+                     onReply={(c) => {
+                       setReplyingTo(c);
+                       window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                     }} 
+                   />
                  ))
                ) : (
                  <div className="py-20 text-center flex flex-col items-center gap-4 text-slate-300">

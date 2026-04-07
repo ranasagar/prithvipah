@@ -106,7 +106,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Header />
       
-      <main className="flex-grow flex items-center justify-center py-8 px-4">
+      <main className="flex-grow flex items-center justify-center pb-8 px-4">
         <div className="w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200 overflow-hidden border border-slate-100">
           <div className="p-8 flex flex-col gap-6">
             <div className="flex flex-col items-center gap-4 text-center">

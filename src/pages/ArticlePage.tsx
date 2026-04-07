@@ -215,7 +215,7 @@ export default function ArticlePage() {
   if (!article) return <div className="min-h-screen flex items-center justify-center">समाचार भेटिएन।</div>;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-white">
       <Header />
       
       {/* Reading Progress Bar */}
@@ -231,7 +231,7 @@ export default function ArticlePage() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.3 }}
-          className="flex-grow py-12"
+          className="flex-grow pt-4 pb-12"
         >
         <div className="container-custom">
           {/* Breadcrumbs */}
