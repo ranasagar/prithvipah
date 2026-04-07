@@ -1,0 +1,615 @@
+import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import {
+  Play, Plus, Info, ChevronRight, ChevronLeft,
+  Volume2, VolumeX, Star, Clock, Eye,
+  Share2, MessageCircle, X, Search, TrendingUp,
+  Youtube,
+  SearchIcon,
+  Filter,
+  LayoutDashboard,
+  ChevronRight as ChevronRightIcon,
+  ChevronLeft as ChevronLeftIcon
+} from "lucide-react";
+import { collection, query, orderBy, onSnapshot, limit, where, doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { db } from "@/src/lib/firebase";
+import { motion, AnimatePresence } from "motion/react";
+import Header from "@/src/components/layout/Header";
+import Footer from "@/src/components/layout/Footer";
+import { useAuth } from "@/src/lib/auth";
+import type { YouTubeVideo } from "@/src/types";
+
+// --- Components ---
+
+const VideoModal = ({ video, onClose }: { video: YouTubeVideo | null, onClose: () => void }) => {
+  if (!video) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.9 }}
+        className="relative w-full max-w-5xl aspect-video bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/10"
+        onClick={e => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-6 right-6 z-50 p-3 bg-white/10 text-white rounded-full hover:bg-white/20 transition-all"
+        >
+          <X size={24} />
+        </button>
+        <iframe
+          src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1`}
+          title={video.title}
+          className="w-full h-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+        ></iframe>
+      </motion.div>
+    </motion.div>
+  );
+};
+
+// Row Component with Entry Animation
+const VideoRow = ({ title, videos, onPlay, watchlist, onToggleWatchlist }: {
+  title: string,
+  videos: YouTubeVideo[],
+  onPlay: (v: YouTubeVideo) => void,
+  watchlist: string[],
+  onToggleWatchlist: (id: string) => void
+}) => {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [showLeftArrow, setShowLeftArrow] = useState(false);
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (rowRef.current) {
+      const { scrollLeft, clientWidth } = rowRef.current;
+      const scrollTo = direction === 'left' ? scrollLeft - clientWidth : scrollLeft + clientWidth;
+      rowRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
+    }
+  };
+
+  const handleScroll = () => {
+    if (rowRef.current) {
+      setShowLeftArrow(rowRef.current.scrollLeft > 0);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      className="flex flex-col gap-4 group/row relative"
+    >
+      <h3 className="text-xl font-black text-white px-8 md:px-16 uppercase tracking-widest flex items-center gap-2">
+        <motion.div
+          animate={{ height: [16, 24, 16] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+          className="w-1 h-6 bg-primary rounded-full"
+        />
+        {title}
+      </h3>
+
+      <div className="relative">
+        {showLeftArrow && (
+          <button
+            onClick={() => scroll('left')}
+            className="absolute left-0 top-0 bottom-0 z-40 bg-black/50 text-white w-12 md:w-16 flex items-center justify-center opacity-0 group-hover/row:opacity-100 transition-opacity backdrop-blur-md"
+          >
+            <ChevronLeftIcon size={32} />
+          </button>
+        )}
+
+        <div
+          ref={rowRef}
+          onScroll={handleScroll}
+          className="flex gap-4 overflow-x-auto px-8 md:px-16 pb-8 no-scrollbar scroll-smooth snap-x"
+        >
+          {videos.map((video) => (
+            <VideoCard
+              key={video.id}
+              video={video}
+              onPlay={() => onPlay(video)}
+              isInWatchlist={watchlist.includes(video.id || "")}
+              onToggleWatchlist={() => onToggleWatchlist(video.id || "")}
+            />
+          ))}
+        </div>
+
+        <button
+          onClick={() => scroll('right')}
+          className="absolute right-0 top-0 bottom-0 z-40 bg-black/50 text-white w-12 md:w-16 flex items-center justify-center opacity-0 group-hover/row:opacity-100 transition-opacity backdrop-blur-md"
+        >
+          <ChevronRightIcon size={32} />
+        </button>
+      </div>
+    </motion.div>
+  );
+};
+
+const VideoCard = ({ video, onPlay, isInWatchlist, onToggleWatchlist }: {
+  video: YouTubeVideo,
+  onPlay: () => void,
+  isInWatchlist: boolean,
+  onToggleWatchlist: () => void
+}) => {
+  const [isHovered, setIsHovered] = useState(false);
+
+  return (
+    <div
+      className="relative flex-shrink-0 w-64 md:w-80 snap-start group cursor-pointer"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div className="relative aspect-video rounded-3xl overflow-hidden bg-slate-900 shadow-2xl border border-white/5 group-hover:border-primary/30 transition-all duration-700">
+        <motion.img
+          src={video.thumbnail}
+          alt={video.title}
+          whileHover={{ scale: 1.1 }}
+          transition={{ duration: 0.6 }}
+          className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
+        />
+
+        <AnimatePresence>
+          {isHovered && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-center justify-center gap-4"
+            >
+              <motion.button
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                onClick={(e) => { e.stopPropagation(); onPlay(); }}
+                className="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(0,114,181,0.5)] hover:scale-110 active:scale-95 transition-all"
+              >
+                <Play size={32} fill="currentColor" />
+              </motion.button>
+
+              <motion.button
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.1 }}
+                onClick={(e) => { e.stopPropagation(); onToggleWatchlist(); }}
+                className={`w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-xl transition-all border border-white/10 ${isInWatchlist ? 'bg-primary text-white' : 'bg-white/10 text-white hover:bg-white/20'}`}
+              >
+                {isInWatchlist ? <Star size={24} fill="currentColor" /> : <Plus size={24} />}
+              </motion.button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-[8px] font-black text-white px-2 py-0.5 rounded border border-white/10">
+          HD
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-col gap-1" onClick={onPlay}>
+        <h4 className="text-sm font-black text-slate-100 line-clamp-2 leading-tight group-hover:text-primary transition-colors">{video.title}</h4>
+        <div className="flex items-center gap-3 text-[10px] font-black text-slate-500 uppercase tracking-widest">
+          <span>{video.category}</span>
+          <span>•</span>
+          <span className="flex items-center gap-1"><Eye size={10} /> {video.views?.toLocaleString('ne-NP') || "0"}</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ShortsRow = ({ videos }: { videos: YouTubeVideo[] }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className="flex flex-col gap-8 py-16 bg-white/[0.02] border-y border-white/5 relative overflow-hidden"
+    >
+      {/* Decorative background pulse */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[120px] -z-10" />
+
+      <h3 className="text-2xl font-black text-white px-8 md:px-16 uppercase tracking-tight flex items-center gap-6">
+        <motion.div
+          animate={{
+            rotate: [0, 10, -10, 0],
+            scale: [1, 1.1, 1]
+          }}
+          transition={{ repeat: Infinity, duration: 4 }}
+          className="w-14 h-14 bg-gradient-to-tr from-red-600 to-primary rounded-2xl flex items-center justify-center shadow-[0_10px_30px_rgba(239,68,68,0.3)]"
+        >
+          <TrendingUp size={32} />
+        </motion.div>
+        <div>
+          <p className="text-white">SHORTS & REELS</p>
+          <p className="text-[10px] font-black text-slate-500 tracking-[0.4em] mt-1">FAST CONTENT HUB</p>
+        </div>
+      </h3>
+
+      <div className="flex gap-6 overflow-x-auto px-8 md:px-16 no-scrollbar snap-x">
+        {videos.map((video) => (
+          <motion.div
+            key={video.id}
+            whileHover={{ y: -10 }}
+            className="relative flex-shrink-0 w-48 md:w-72 aspect-[9/16] rounded-[3rem] overflow-hidden snap-start group border border-white/5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] bg-slate-900"
+          >
+            <img src={video.thumbnail} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent flex flex-col justify-end p-8 gap-4 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+              <h4 className="text-lg font-black text-white line-clamp-2 leading-tight group-hover:text-primary transition-colors">{video.title}</h4>
+              <div className="flex items-center gap-6 text-white/60">
+                <button className="flex flex-col items-center gap-2 hover:text-primary transition-colors">
+                  <Star size={24} fill="currentColor" className="text-primary drop-shadow-[0_0_8px_rgba(0,114,181,0.8)]" />
+                  <span className="text-[10px] font-black uppercase tracking-widest">Support</span>
+                </button>
+                <button className="flex flex-col items-center gap-2 hover:text-white transition-colors">
+                  <Share2 size={24} />
+                  <span className="text-[10px] font-black uppercase tracking-widest">Share</span>
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </motion.div>
+  );
+};
+
+// --- Main Page ---
+
+export default function VideoHub() {
+  const { user } = useAuth();
+  const [featuredVideos, setFeaturedVideos] = useState<YouTubeVideo[]>([]);
+  const [activeVideo, setActiveVideo] = useState<YouTubeVideo | null>(null);
+  const [rows, setRows] = useState<{ [key: string]: YouTubeVideo[] }>({});
+  const [allVideos, setAllVideos] = useState<YouTubeVideo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('Home');
+  const [watchlist, setWatchlist] = useState<string[]>([]);
+  const [channelUrl, setChannelUrl] = useState("");
+  const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
+
+  // Refs for navigation
+  const heroRef = useRef<HTMLDivElement>(null);
+  const trendingRef = useRef<HTMLDivElement>(null);
+  const watchlistRef = useRef<HTMLDivElement>(null);
+
+  const scrollToSection = (ref: React.RefObject<HTMLDivElement>) => {
+    if (ref.current) {
+      const headerOffset = window.innerWidth < 768 ? 115 : 150;
+      const elementPosition = ref.current.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth"
+      });
+    }
+  };
+
+  // Hero Slider Auto-Play
+  useEffect(() => {
+    if (featuredVideos.length > 1) {
+      const interval = setInterval(() => {
+        setCurrentHeroIndex((prev) => (prev + 1) % featuredVideos.length);
+      }, 6000);
+      return () => clearInterval(interval);
+    }
+  }, [featuredVideos]);
+
+  useEffect(() => {
+    // Listen for site settings (channel link)
+    onSnapshot(doc(db, "settings", "site"), (doc) => {
+      if (doc.exists()) {
+        setChannelUrl(doc.data().youtubeChannelUrl || "");
+      }
+    });
+
+    const q = query(collection(db, "youtube_videos"), orderBy("createdAt", "desc"));
+    const unsub = onSnapshot(q, (snapshot) => {
+      const videos = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as YouTubeVideo));
+      setAllVideos(videos);
+
+      // Categorize
+      const categorized: { [key: string]: YouTubeVideo[] } = {
+        'Trending Now': videos.filter(v => v.category === 'trending' || v.category === 'breaking'),
+        'Nepal Stories': videos.filter(v => v.category === 'nepal'),
+        'Interviews': videos.filter(v => v.category === 'interview'),
+        'Documentaries': videos.filter(v => v.category === 'documentary'),
+        'Shorts': videos.filter(v => v.category === 'shorts')
+      };
+
+      setRows(categorized);
+      const featured = videos.filter(v => v.isFeatured);
+      setFeaturedVideos(featured.length > 0 ? featured : [videos[0]]);
+      setLoading(false);
+    });
+
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      const unsub = onSnapshot(doc(db, "users", user.uid), (doc) => {
+        if (doc.exists()) {
+          setWatchlist(doc.data().watchlist || []);
+        }
+      });
+      return () => unsub();
+    } else {
+      setWatchlist([]);
+    }
+  }, [user]);
+
+  const toggleWatchlist = async (videoId: string) => {
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
+
+    const isInWatchlist = watchlist.includes(videoId);
+    const userRef = doc(db, "users", user.uid);
+
+    try {
+      await updateDoc(userRef, {
+        watchlist: isInWatchlist ? arrayRemove(videoId) : arrayUnion(videoId)
+      });
+    } catch (err) {
+      console.error("Error toggling watchlist:", err);
+    }
+  };
+
+  if (loading) return (
+    <div className="min-h-screen bg-[#0a0a0b] flex items-center justify-center">
+      <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0b] flex flex-col">
+      <Header />
+
+      <main className="flex-grow pt-[100px] md:pt-[110px] pb-20">
+        <div className="flex px-4 md:px-0">
+          {/* Sidebar */}
+          <aside className="w-64 hidden xl:flex flex-col sticky top-[100px] md:top-[110px] self-start px-8 pt-10 gap-10 h-[calc(100vh-180px)]">
+            <nav className="flex flex-col gap-6">
+              {[
+                { name: 'Home', icon: LayoutDashboard, ref: heroRef },
+                { name: 'Trending', icon: TrendingUp, ref: trendingRef },
+                { name: 'Watchlist', icon: Star, ref: watchlistRef },
+              ].map((tab) => (
+                <button
+                  key={tab.name}
+                  onClick={() => scrollToSection(tab.ref)}
+                  className={`flex items-center gap-4 text-xs font-black uppercase tracking-widest transition-colors ${activeTab === tab.name ? 'text-primary' : 'text-slate-500 hover:text-white'}`}
+                >
+                  <tab.icon size={20} fill={activeTab === tab.name ? "currentColor" : "none"} />
+                  {tab.name}
+                </button>
+              ))}
+            </nav>
+
+            <div className="flex flex-col gap-4">
+              <h5 className="text-[10px] font-black text-slate-600 uppercase tracking-[0.2em] mb-2">Social</h5>
+              {channelUrl && (
+                <a
+                  href={channelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 px-6 py-4 bg-red-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-red-600/20 hover:scale-105 transition-transform"
+                >
+                  <Youtube size={16} /> Subscribe
+                </a>
+              )}
+            </div>
+          </aside>
+
+          {/* Content Area */}
+          <div className="flex-grow xl:ml-0 flex flex-col gap-20">
+
+            {/* Hero Slider Section */}
+            {featuredVideos.length > 0 && (
+              <section ref={heroRef} className="relative h-[85vh] w-full group overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={featuredVideos[currentHeroIndex].id}
+                    initial={{ opacity: 0, scale: 1.1 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.8, ease: "easeOut" }}
+                    className="absolute inset-0"
+                  >
+                    <img
+                      src={featuredVideos[currentHeroIndex].thumbnail}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0b] via-[#0a0a0b]/40 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0b] via-transparent to-transparent" />
+
+                    <div className="absolute bottom-20 left-8 md:left-16 max-w-3xl flex flex-col gap-6">
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                        className="flex items-center gap-3"
+                      >
+                        <span className="bg-primary/20 backdrop-blur-md text-primary text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full border border-primary/20">
+                          FEATURED CONTENT
+                        </span>
+                        <span className="text-white/40 font-bold text-sm">Prithvi Path Originals</span>
+                      </motion.div>
+
+                      <motion.h2
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.3 }}
+                        className="text-5xl md:text-8xl font-black text-white tracking-tighter leading-[0.85]"
+                      >
+                        {featuredVideos[currentHeroIndex].title}
+                      </motion.h2>
+
+                      <motion.p
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.4 }}
+                        className="text-slate-400 font-medium text-lg max-w-xl line-clamp-2"
+                      >
+                        {featuredVideos[currentHeroIndex].description || "Discover the untold stories of Nepal through the lens of Prithvi Path Media. A cinematic journey into reality."}
+                      </motion.p>
+
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.5 }}
+                        className="flex flex-wrap items-center gap-4 mt-4"
+                      >
+                        <button
+                          onClick={() => setActiveVideo(featuredVideos[currentHeroIndex])}
+                          className="bg-primary text-white px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest flex items-center gap-3 shadow-2xl shadow-primary/40 hover:scale-105 active:scale-95 transition-all"
+                        >
+                          <Play size={20} fill="currentColor" /> Watch Now
+                        </button>
+                        <button
+                          onClick={() => toggleWatchlist(featuredVideos[currentHeroIndex].id || "")}
+                          className={`px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest border transition-all ${watchlist.includes(featuredVideos[currentHeroIndex].id || "") ? 'bg-primary text-white border-primary' : 'bg-white/10 backdrop-blur-md text-white border-white/5 hover:bg-white/20'}`}
+                        >
+                          {watchlist.includes(featuredVideos[currentHeroIndex].id || "") ? "Saved to Watchlist" : "Add to Watchlist"}
+                        </button>
+                      </motion.div>
+                    </div>
+
+                    {/* Meta Controls */}
+                    <div className="absolute right-16 bottom-20 hidden lg:flex flex-col items-end gap-6">
+                      <div className="flex items-center gap-4">
+                        <span className="bg-white/5 backdrop-blur-md px-6 py-3 rounded-2xl text-white font-black text-xs uppercase border border-white/5">
+                          18+ Viewer Discretion
+                        </span>
+                        <button className="w-12 h-12 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border border-white/10 text-white hover:bg-white/20 transition-all">
+                          <Volume2 size={20} />
+                        </button>
+                      </div>
+
+                      {/* Manual Navigation */}
+                      {featuredVideos.length > 1 && (
+                        <div className="flex items-center gap-4">
+                          <button
+                            onClick={() => setCurrentHeroIndex((prev) => (prev - 1 + featuredVideos.length) % featuredVideos.length)}
+                            className="p-4 bg-white/5 border border-white/10 text-white rounded-2xl hover:bg-white/10 transition-all"
+                          >
+                            <ChevronLeftIcon size={24} />
+                          </button>
+                          <div className="flex gap-2">
+                            {featuredVideos.map((_, idx) => (
+                              <button
+                                key={idx}
+                                onClick={() => setCurrentHeroIndex(idx)}
+                                className={`h-1.5 rounded-full transition-all duration-500 ${idx === currentHeroIndex ? 'w-8 bg-primary' : 'w-2 bg-white/20'}`}
+                              />
+                            ))}
+                          </div>
+                          <button
+                            onClick={() => setCurrentHeroIndex((prev) => (prev + 1) % featuredVideos.length)}
+                            className="p-4 bg-white/5 border border-white/10 text-white rounded-2xl hover:bg-white/10 transition-all"
+                          >
+                            <ChevronRightIcon size={24} />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Scroll Indicator */}
+                <motion.div
+                  className="absolute bottom-8 left-1/2 -translate-x-1/2 w-0.5 h-12 bg-gradient-to-b from-primary/50 to-transparent hidden md:block"
+                  initial={{ height: 0 }}
+                  animate={{ height: 48 }}
+                  transition={{ repeat: Infinity, duration: 2 }}
+                />
+              </section>
+            )}
+
+            {/* Discover Hub (Search & Filters) */}
+            <section ref={trendingRef} className="px-8 md:px-16 flex flex-col md:flex-row items-center justify-between gap-8 py-10 bg-white/[0.02] mx-8 md:mx-16 rounded-[3rem] border border-white/5">
+              <div className="flex flex-col gap-2">
+                <h3 className="text-2xl font-black text-white uppercase tracking-tight">Discovery Hub</h3>
+                <p className="text-[10px] font-black text-slate-600 uppercase tracking-[0.3em]">Curated by AI & Human Experts</p>
+              </div>
+
+              <div className="flex items-center gap-4 w-full md:w-auto">
+                <div className="relative group flex-grow md:flex-initial">
+                  <SearchIcon className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-primary transition-colors" size={20} />
+                  <input
+                    type="text"
+                    placeholder="Search Prithvi Path Media..."
+                    className="bg-black/40 border border-white/5 rounded-3xl py-4 pl-16 pr-8 text-white text-sm font-bold w-full md:w-96 focus:ring-4 focus:ring-primary/20 outline-none transition-all placeholder:text-slate-600"
+                  />
+                </div>
+                <button className="p-4 bg-primary text-white rounded-2xl shadow-xl shadow-primary/20">
+                  <Filter size={24} />
+                </button>
+              </div>
+            </section>
+
+            {/* Rows */}
+            <div className="flex flex-col gap-24 pb-32">
+              {activeTab === 'Watchlist' ? (
+                <div ref={watchlistRef}>
+                  <VideoRow
+                    title="My Watchlist"
+                    videos={allVideos.filter(v => watchlist.includes(v.id || ""))}
+                    onPlay={setActiveVideo}
+                    watchlist={watchlist}
+                    onToggleWatchlist={toggleWatchlist}
+                  />
+                </div>
+              ) : (
+                <>
+                  <div ref={watchlistRef} className={watchlist.length === 0 ? 'hidden' : ''}>
+                    <VideoRow
+                      title="My Watchlist"
+                      videos={allVideos.filter(v => watchlist.includes(v.id || ""))}
+                      onPlay={setActiveVideo}
+                      watchlist={watchlist}
+                      onToggleWatchlist={toggleWatchlist}
+                    />
+                  </div>
+                  {Object.entries(rows).map(([title, videos]) => (
+                    title === 'Shorts' ? (
+                      videos.length > 0 && <ShortsRow key={title} videos={videos} />
+                    ) : (
+                      videos.length > 0 && (
+                        <div key={title} ref={title === 'Trending Now' ? trendingRef : null}>
+                          <VideoRow
+                            title={title}
+                            videos={videos}
+                            onPlay={setActiveVideo}
+                            watchlist={watchlist}
+                            onToggleWatchlist={toggleWatchlist}
+                          />
+                        </div>
+                      )
+                    )
+                  ))}
+                </>
+              )}
+            </div>
+
+            <AnimatePresence>
+              {activeVideo && <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />}
+            </AnimatePresence>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
