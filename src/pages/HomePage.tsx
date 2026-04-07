@@ -195,7 +195,7 @@ export default function HomePage() {
       className="min-h-screen flex flex-col"
     >
       <Header />
-      <main className="flex-grow pb-12">
+      <main className="flex-grow pt-6 md:pt-15 pb-12">
         <div className="container-custom">
           {/* Hero Slider Section */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
@@ -279,7 +279,7 @@ export default function HomePage() {
             </div>
 
             {/* Most Read Algorithm (Right) */}
-            <div className="lg:col-span-4 flex flex-col gap-6">
+            <div className="lg:col-span-4 flex flex-col gap-6 pt-4 md:pt-0">
               <div className="flex items-center justify-between border-b-2 border-slate-100 pb-4">
                 <h3 className="text-xl font-black text-slate-900 border-l-4 border-accent pl-4 uppercase tracking-tight">
                   धेरै पढिएको

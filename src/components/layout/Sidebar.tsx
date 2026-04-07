@@ -34,7 +34,7 @@ export default function Sidebar() {
   ];
 
   return (
-    <aside className="flex flex-col gap-12 sticky top-28">
+    <aside className="flex flex-col gap-12 sticky top-28 pt-4">
       {/* Most Read Section */}
       <div className="flex flex-col gap-8">
         <div className="flex items-center justify-between border-b-2 border-slate-100 pb-4">
