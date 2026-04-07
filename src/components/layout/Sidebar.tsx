@@ -7,7 +7,7 @@ import { formatDate } from "@/src/lib/utils";
 import type { Article } from "@/src/types";
 import AdSlider from "../ads/AdSlider";
 
-export default function Sidebar() {
+export default function Sidebar({ hideMostRead = false }: { hideMostRead?: boolean }) {
   const [mostRead, setMostRead] = useState<Article[]>([]);
 
   useEffect(() => {
@@ -36,32 +36,34 @@ export default function Sidebar() {
   return (
     <aside className="flex flex-col gap-12 sticky top-28 pt-4">
       {/* Most Read Section */}
-      <div className="flex flex-col gap-8">
-        <div className="flex items-center justify-between border-b-2 border-slate-100 pb-4">
-          <h3 className="text-xl font-black text-slate-900 border-l-4 border-primary pl-4 uppercase tracking-tight">
-            धेरै पढिएको
-          </h3>
-          <TrendingUp size={20} className="text-primary" />
-        </div>
-        <div className="flex flex-col gap-6">
-          {mostRead.map((article, index) => (
-            <Link key={article.id} to={`/article/${article.id}`} className="group flex items-start gap-4">
-              <span className="text-4xl font-black text-slate-100 group-hover:text-primary transition-colors leading-none">
-                {index + 1}
-              </span>
-              <div className="flex flex-col gap-2">
-                <h4 className="text-sm font-bold text-slate-800 group-hover:text-primary transition-colors leading-snug line-clamp-2">
-                  {article.title}
-                </h4>
-                <div className="flex items-center gap-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                  <span className="flex items-center gap-1"><Clock size={12} /> {formatDate(article.createdAt)}</span>
-                  <span className="flex items-center gap-1"><Eye size={12} /> {article.views}</span>
+      {!hideMostRead && (
+        <div className="flex flex-col gap-8">
+          <div className="flex items-center justify-between border-b-2 border-slate-100 pb-4">
+            <h3 className="text-xl font-black text-slate-900 border-l-4 border-primary pl-4 uppercase tracking-tight">
+              धेरै पढिएको
+            </h3>
+            <TrendingUp size={20} className="text-primary" />
+          </div>
+          <div className="flex flex-col gap-6">
+            {mostRead.map((article, index) => (
+              <Link key={article.id} to={`/article/${article.id}`} className="group flex items-start gap-4">
+                <span className="text-4xl font-black text-slate-100 group-hover:text-primary transition-colors leading-none">
+                  {index + 1}
+                </span>
+                <div className="flex flex-col gap-2">
+                  <h4 className="text-sm font-bold text-slate-800 group-hover:text-primary transition-colors leading-snug line-clamp-2">
+                    {article.title}
+                  </h4>
+                  <div className="flex items-center gap-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    <span className="flex items-center gap-1"><Clock size={12} /> {formatDate(article.createdAt)}</span>
+                    <span className="flex items-center gap-1"><Eye size={12} /> {article.views}</span>
+                  </div>
                 </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Social Media Widgets */}
       <div className="flex flex-col gap-8">

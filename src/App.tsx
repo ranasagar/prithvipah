@@ -31,99 +31,114 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import ScrollToTop from "./components/layout/ScrollToTop";
 import ScrollProgress from "./components/ui/ScrollProgress";
 
+import { useLocation } from "react-router-dom";
+import { AnimatePresence } from "motion/react";
+import CinematicTransition from "./components/layout/CinematicTransition";
+
+function AnimatedRoutes() {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes key={location.pathname} location={location}>
+        <Route path="/" element={<CinematicTransition><HomePage /></CinematicTransition>} />
+        <Route path="/login" element={<CinematicTransition><LoginPage /></CinematicTransition>} />
+        
+        {/* Admin Routes */}
+        <Route path="/admin" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <CinematicTransition><AdminDashboard /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+        
+        {/* Editor Routes */}
+        <Route path="/editor" element={
+          <ProtectedRoute allowedRoles={['editor']}>
+            <CinematicTransition><EditorDashboard /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+
+        {/* Shared Admin/Editor Routes */}
+        <Route path="/admin/articles" element={
+          <ProtectedRoute allowedRoles={['admin', 'editor']}>
+            <CinematicTransition><AdminArticles /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/editor" element={
+          <ProtectedRoute allowedRoles={['admin', 'editor']}>
+            <CinematicTransition><AdminEditor /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/editor/:id" element={
+          <ProtectedRoute allowedRoles={['admin', 'editor']}>
+            <CinematicTransition><AdminEditor /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/youtube" element={
+          <ProtectedRoute allowedRoles={['admin', 'editor']}>
+            <CinematicTransition><AdminYouTube /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+
+        {/* Admin Only Specific Routes */}
+        <Route path="/admin/users" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <CinematicTransition><AdminUsers /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/settings" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <CinematicTransition><AdminSettings /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/categories" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <CinematicTransition><AdminCategories /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/ads" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <CinematicTransition><AdminAds /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/setup-guide" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <CinematicTransition><AdminSetupGuide /></CinematicTransition>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/category/:slug" element={<CinematicTransition><CategoryPage /></CinematicTransition>} />
+        <Route path="/article/:id" element={<CinematicTransition><ArticlePage /></CinematicTransition>} />
+        <Route path="/district/:districtName" element={<CinematicTransition><DistrictPage /></CinematicTransition>} />
+        <Route path="/search" element={<CinematicTransition><SearchPage /></CinematicTransition>} />
+        <Route path="/trending" element={<CinematicTransition><TrendingPage /></CinematicTransition>} />
+        <Route path="/latest" element={<CinematicTransition><LatestNewsPage /></CinematicTransition>} />
+        <Route path="/live" element={<CinematicTransition><LivePage /></CinematicTransition>} />
+        <Route path="/videos" element={<CinematicTransition><VideoHub /></CinematicTransition>} />
+        <Route path="/about" element={<CinematicTransition><AboutPage /></CinematicTransition>} />
+        <Route path="/contact" element={<CinematicTransition><ContactPage /></CinematicTransition>} />
+        <Route path="/profile/:uid" element={<CinematicTransition><ProfilePage /></CinematicTransition>} />
+        <Route path="/terms" element={<CinematicTransition><TermsPage /></CinematicTransition>} />
+        <Route path="/chautari" element={<CinematicTransition><ChautariPage /></CinematicTransition>} />
+        <Route path="/chautari/post/:id" element={<CinematicTransition><ChautariPostPage /></CinematicTransition>} />
+        <Route path="/privacy" element={<CinematicTransition><PrivacyPage /></CinematicTransition>} />
+        
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AnimatePresence>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <Router>
         <ScrollProgress />
         <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          
-          {/* Admin Routes */}
-          <Route path="/admin" element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminDashboard />
-            </ProtectedRoute>
-          } />
-          
-          {/* Editor Routes */}
-          <Route path="/editor" element={
-            <ProtectedRoute allowedRoles={['editor']}>
-              <EditorDashboard />
-            </ProtectedRoute>
-          } />
-
-          {/* Shared Admin/Editor Routes */}
-          <Route path="/admin/articles" element={
-            <ProtectedRoute allowedRoles={['admin', 'editor']}>
-              <AdminArticles />
-            </ProtectedRoute>
-          } />
-          <Route path="/admin/editor" element={
-            <ProtectedRoute allowedRoles={['admin', 'editor']}>
-              <AdminEditor />
-            </ProtectedRoute>
-          } />
-          <Route path="/admin/editor/:id" element={
-            <ProtectedRoute allowedRoles={['admin', 'editor']}>
-              <AdminEditor />
-            </ProtectedRoute>
-          } />
-          <Route path="/admin/youtube" element={
-            <ProtectedRoute allowedRoles={['admin', 'editor']}>
-              <AdminYouTube />
-            </ProtectedRoute>
-          } />
-
-          {/* Admin Only Specific Routes */}
-          <Route path="/admin/users" element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminUsers />
-            </ProtectedRoute>
-          } />
-          <Route path="/admin/settings" element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminSettings />
-            </ProtectedRoute>
-          } />
-          <Route path="/admin/categories" element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminCategories />
-            </ProtectedRoute>
-          } />
-          <Route path="/admin/ads" element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminAds />
-            </ProtectedRoute>
-          } />
-          <Route path="/admin/setup-guide" element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminSetupGuide />
-            </ProtectedRoute>
-          } />
-
-          <Route path="/category/:slug" element={<CategoryPage />} />
-          <Route path="/article/:id" element={<ArticlePage />} />
-          <Route path="/district/:districtName" element={<DistrictPage />} />
-          <Route path="/search" element={<SearchPage />} />
-          <Route path="/trending" element={<TrendingPage />} />
-          <Route path="/latest" element={<LatestNewsPage />} />
-          <Route path="/live" element={<LivePage />} />
-          <Route path="/videos" element={<VideoHub />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/profile/:uid" element={<ProfilePage />} />
-          <Route path="/terms" element={<TermsPage />} />
-          <Route path="/chautari" element={<ChautariPage />} />
-          <Route path="/chautari/post/:id" element={<ChautariPostPage />} />
-          <Route path="/privacy" element={<PrivacyPage />} />
-          
-          {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <AnimatedRoutes />
       </Router>
+
     </AuthProvider>
   );
 }

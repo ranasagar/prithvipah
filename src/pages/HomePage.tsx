@@ -358,7 +358,7 @@ export default function HomePage() {
                 viewport={{ once: true }}
                 className="sticky top-24"
               >
-                <Sidebar />
+                <Sidebar hideMostRead={true} />
               </motion.div>
             </div>
           </div>

@@ -74,6 +74,9 @@ export default function Header() {
         
         const catRadius = data.categoryHeroRadius ?? 40;
         document.documentElement.style.setProperty('--app-category-hero-radius', `${catRadius}px`);
+
+        const speed = data.tickerSpeed ?? 40;
+        document.documentElement.style.setProperty('--ticker-speed', `${speed}s`);
       }
     }, (error) => {
       console.error("Error in header settings snapshot:", error);
@@ -205,34 +208,33 @@ export default function Header() {
           <AdBanner position="header" className="h-24" />
         </div>
 
-        <div className="flex items-center justify-between gap-8">
-          <div className="flex items-center gap-12">
-            <Link to="/" className="flex items-center gap-3 group flex-shrink-0">
-              <div className="w-10 h-10 md:w-14 md:h-14 flex-shrink-0">
-                <img 
-                  src={logoUrl} 
-                  alt="Prithvi Path Logo" 
-                  className="w-full h-full object-contain transition-transform group-hover:scale-110"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => { e.currentTarget.src = "https://ui-avatars.com/api/?name=P+P&background=0072B5&color=fff&size=128&rounded=true"; }}
-                />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl md:text-3xl font-black text-primary tracking-tighter uppercase leading-none">
-                  Prithvi Path
-                </span>
-                <span className="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em]">
-                  Media & News Portal
-                </span>
-              </div>
-            </Link>
+        <div className="flex items-center gap-10">
+          <Link to="/" className="flex items-center gap-3 group flex-shrink-0">
+            <div className="w-10 h-10 md:w-14 md:h-14 flex-shrink-0">
+              <img 
+                src={logoUrl} 
+                alt="Prithvi Path Logo" 
+                className="w-full h-full object-contain transition-transform group-hover:scale-110"
+                referrerPolicy="no-referrer"
+                onError={(e) => { e.currentTarget.src = "https://ui-avatars.com/api/?name=P+P&background=0072B5&color=fff&size=128&rounded=true"; }}
+              />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-xl md:text-3xl font-black text-primary tracking-tighter uppercase leading-none">
+                Prithvi Path
+              </span>
+              <span className="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em]">
+                Media & News Portal
+              </span>
+            </div>
+          </Link>
 
-            {/* Combined Navigation Menu (Desktop) */}
-            <nav className="hidden lg:block">
-              <ul className="flex items-center gap-6">
-                <li>
-                  <Link to="/" className="text-xs font-black text-slate-900 hover:text-primary transition-colors uppercase">गृहपृष्ठ</Link>
-                </li>
+          {/* Combined Navigation Menu (Desktop) */}
+          <nav className="hidden lg:block ml-4">
+            <ul className="flex items-center gap-6">
+              <li>
+                <Link to="/" className="text-xs font-black text-slate-900 hover:text-primary transition-colors uppercase">गृहपृष्ठ</Link>
+              </li>
               {categories.slice(0, 6).map((cat) => (
                 <li key={cat.id}>
                   <Link 
@@ -243,38 +245,40 @@ export default function Header() {
                   </Link>
                 </li>
               ))}
-                <li key="latest">
-                  <Link 
-                    to="/latest" 
-                    className="text-xs font-black text-slate-800 hover:text-primary transition-colors uppercase flex items-center gap-1"
-                  >
-                    <Clock size={14} /> ताजा समाचार
-                  </Link>
-                </li>
-                <li key="videos">
-                  <Link 
-                    to="/videos" 
-                    className="text-xs font-bold text-slate-600 hover:text-primary transition-colors uppercase tracking-tight"
-                  >
-                    भिडियो
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/chautari" className="text-xs font-black text-primary hover:text-primary/80 transition-colors uppercase flex items-center gap-1">
-                    <MessageCircle size={14} /> चौतारी
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/trending" className="text-xs font-black text-accent hover:text-accent/80 transition-colors uppercase flex items-center gap-1">
-                    <TrendingUp size={14} /> ट्रेन्डिङ
-                  </Link>
-                </li>
+              <li key="latest">
+                <Link 
+                  to="/latest" 
+                  className="text-xs font-black text-slate-800 hover:text-primary transition-colors uppercase flex items-center gap-1"
+                >
+                  <Clock size={14} /> ताजा समाचार
+                </Link>
+              </li>
+              <li key="videos">
+                <Link 
+                  to="/videos" 
+                  className="text-xs font-bold text-slate-600 hover:text-primary transition-colors uppercase tracking-tight"
+                >
+                  भिडियो
+                </Link>
+              </li>
+              <li>
+                <Link to="/chautari" className="text-xs font-black text-primary hover:text-primary/80 transition-colors uppercase flex items-center gap-1">
+                  <MessageCircle size={14} /> चौतारी
+                </Link>
+              </li>
+              <li>
+                <Link to="/trending" className="text-xs font-black text-accent hover:text-accent/80 transition-colors uppercase flex items-center gap-1">
+                  <TrendingUp size={14} /> ट्रेन्डिङ
+                </Link>
+              </li>
             </ul>
           </nav>
-        </div>
 
-        <div className="flex items-center gap-4">
-          <div className="hidden md:flex items-center gap-4">
+          {/* Spacer to push actions to the right */}
+          <div className="flex-grow" />
+
+          <div className="flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-4">
             <button 
               onClick={() => setIsSearchOpen(!isSearchOpen)}
               className="p-2 text-slate-600 hover:text-primary transition-colors"

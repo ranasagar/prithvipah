@@ -12,6 +12,7 @@ import NepaliInput from "@/src/components/ui/NepaliInput";
 import AdBanner from "@/src/components/ads/AdBanner";
 import { motion, useScroll, useSpring, AnimatePresence } from "motion/react";
 import { useAuth } from "@/src/lib/auth";
+import { ArticleSkeleton } from "@/src/components/ui/Skeleton";
 
 interface Comment {
   id: string;
@@ -211,7 +212,25 @@ export default function ArticlePage() {
     }
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">लोड हुँदैछ...</div>;
+  if (loading) return (
+    <div className="min-h-screen flex flex-col bg-white">
+      <Header />
+      <main className="flex-grow pt-8 pb-12">
+        <div className="container-custom">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+            <div className="lg:col-span-8 flex flex-col gap-12">
+              <ArticleSkeleton />
+            </div>
+            <div className="lg:col-span-4 hidden lg:block">
+               <div className="h-64 bg-slate-100 rounded-3xl animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+  
   if (!article) return <div className="min-h-screen flex items-center justify-center">समाचार भेटिएन।</div>;
 
   return (
@@ -220,7 +239,7 @@ export default function ArticlePage() {
       
       {/* Reading Progress Bar */}
       <motion.div 
-        className="fixed top-0 left-0 right-0 h-1.5 bg-primary z-[100] origin-left"
+        className="fixed top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-[#005187] to-accent z-[100] origin-left shadow-lg shadow-primary/20"
         style={{ scaleX }}
       />
 
@@ -314,24 +333,24 @@ export default function ArticlePage() {
 
               {/* Content Section */}
               <div className="flex flex-col md:flex-row gap-12 lg:gap-16 relative items-start">
-                {/* Floating Social Share */}
-                <aside className="w-full md:w-20 flex-shrink-0 sticky top-32 z-10">
-                  <div className="flex md:flex-col gap-4 bg-white/80 backdrop-blur-md md:bg-transparent p-4 md:p-0 rounded-3xl shadow-lg md:shadow-none border border-slate-100 md:border-none">
+                {/* Floating Social Share (Glass Bar) */}
+                <aside className="fixed bottom-6 left-1/2 -translate-x-1/2 md:translate-x-0 md:relative md:bottom-auto md:left-auto md:w-20 flex-shrink-0 md:sticky md:top-32 z-[60]">
+                  <div className="flex flex-row md:flex-col gap-3 glass-share-bar px-6 py-4 md:px-3">
                     <button 
                       onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${window.location.href}`, '_blank')}
-                      className="flex-1 md:flex-none bg-[#1877F2] text-white p-5 rounded-2xl shadow-xl hover:scale-110 transition-transform hover:shadow-blue-500/20 flex items-center justify-center"
+                      className="bg-[#1877F2]/10 text-[#1877F2] p-3 rounded-2xl hover:scale-110 hover:bg-[#1877F2] hover:text-white transition-all flex items-center justify-center"
                     >
                       <Facebook size={20} />
                     </button>
                     <button 
                       onClick={() => window.open(`https://twitter.com/intent/tweet?url=${window.location.href}&text=${article.title}`, '_blank')}
-                      className="flex-1 md:flex-none bg-[#1DA1F2] text-white p-5 rounded-2xl shadow-xl hover:scale-110 transition-transform hover:shadow-sky-500/20 flex items-center justify-center"
+                      className="bg-[#1DA1F2]/10 text-[#1DA1F2] p-3 rounded-2xl hover:scale-110 hover:bg-[#1DA1F2] hover:text-white transition-all flex items-center justify-center"
                     >
                       <Twitter size={20} />
                     </button>
                     <button 
                       onClick={() => window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(article.title + " - " + window.location.href)}`, '_blank')}
-                      className="flex-1 md:flex-none bg-[#25D366] text-white p-5 rounded-2xl shadow-xl hover:scale-110 transition-transform hover:shadow-green-500/20 flex items-center justify-center"
+                      className="bg-[#25D366]/10 text-[#25D366] p-3 rounded-2xl hover:scale-110 hover:bg-[#25D366] hover:text-white transition-all flex items-center justify-center"
                     >
                       <MessageCircle size={20} />
                     </button>

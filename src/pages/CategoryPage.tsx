@@ -10,6 +10,7 @@ import FloatingActions from "@/src/components/layout/FloatingActions";
 import TopicsIndex from "@/src/components/news/TopicsIndex";
 import { formatDate } from "@/src/lib/utils";
 import type { Article } from "@/src/types";
+import { ArticleSkeleton } from "@/src/components/ui/Skeleton";
 
 export default function CategoryPage() {
   const { slug } = useParams();
@@ -64,7 +65,27 @@ export default function CategoryPage() {
     setHasMore(snapshot.docs.length === 10);
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">लोड हुँदैछ...</div>;
+  if (loading) return (
+    <div className="min-h-screen flex flex-col bg-white">
+      <Header />
+      <main className="flex-grow pb-12 pt-20">
+        <div className="container-custom">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+            <div className="lg:col-span-8 flex flex-col gap-16">
+               <div className="h-20 bg-slate-100 rounded-3xl animate-pulse"></div>
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                 <ArticleSkeleton />
+                 <ArticleSkeleton />
+                 <ArticleSkeleton />
+                 <ArticleSkeleton />
+               </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -101,7 +122,7 @@ export default function CategoryPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                 {articles.length > 0 ? articles.map((article) => (
-                  <Link key={article.id} to={`/article/${article.id}`} className="group flex flex-col gap-6 bg-white p-5 rounded-[3rem] border border-slate-100 shadow-sm hover:shadow-2xl hover:shadow-slate-200 transition-all duration-500">
+                  <Link key={article.id} to={`/article/${article.id}`} className="group flex flex-col gap-6 bg-white p-5 rounded-[3rem] border border-slate-100 card-premium-hover">
                     <div className="relative aspect-[16/10] overflow-hidden rounded-[2.2rem] shadow-lg">
                       <img 
                         src={article.featuredImage} 

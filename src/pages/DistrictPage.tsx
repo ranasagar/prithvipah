@@ -9,6 +9,7 @@ import Sidebar from "@/src/components/layout/Sidebar";
 import { formatDate } from "@/src/lib/utils";
 import type { Article } from "@/src/types";
 import { motion } from "motion/react";
+import { ArticleSkeleton } from "@/src/components/ui/Skeleton";
 
 export default function DistrictPage() {
   const { districtName } = useParams();
@@ -36,7 +37,23 @@ export default function DistrictPage() {
     return () => unsubscribe();
   }, [districtName]);
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">लोड हुँदैछ...</div>;
+  if (loading) return (
+    <div className="min-h-screen flex flex-col bg-white">
+      <Header />
+      <main className="flex-grow pb-12 pt-20">
+        <div className="container-custom">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+            <div className="lg:col-span-8 flex flex-col gap-12">
+              <ArticleSkeleton />
+              <ArticleSkeleton />
+              <ArticleSkeleton />
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-white">

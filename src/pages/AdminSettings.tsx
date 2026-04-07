@@ -52,6 +52,7 @@ export default function AdminSettings() {
     stabilityApiKey: "",
     cornerRadius: 24,
     categoryHeroRadius: 40,
+    tickerSpeed: 40,
     copyrightText: "© २०२६ Prithvi Path Media। सर्वाधिकार सुरक्षित।",
     developerText: "AI Studio Build"
   });
@@ -386,6 +387,34 @@ export default function AdminSettings() {
                   </div>
                   <p className="text-[10px] text-slate-400 font-medium italic bg-slate-50 p-4 rounded-2xl border border-slate-100">
                     * यसले विधाका मुख्य फोटोहरू (Category Hero Images) को कुना कत्तिको गोलो हुने भन्ने निर्धारण गर्छ।
+                  </p>
+                </div>
+              </div>
+
+              {/* Ticker Speed Settings */}
+              <div className="flex flex-col gap-6 md:col-span-2">
+                <div className="flex flex-col gap-4">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">न्यूज टिकर गति (Ticker Speed - Seconds)</label>
+                  <div className="flex items-center gap-6">
+                    <input 
+                      type="range" 
+                      min="10" 
+                      max="120" 
+                      step="5"
+                      value={settings.tickerSpeed || 40}
+                      onChange={(e) => setSettings({ ...settings, tickerSpeed: parseInt(e.target.value) })}
+                      className="flex-grow h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-primary"
+                    />
+                    <div className="w-20 h-14 bg-slate-50 border-2 border-primary/20 rounded-xl flex items-center justify-center text-lg font-black text-primary shadow-inner">
+                      {settings.tickerSpeed || 40}s
+                    </div>
+                  </div>
+                  <div className="flex justify-between text-[9px] font-bold text-slate-300 uppercase tracking-widest px-1">
+                    <span>Fast (10s)</span>
+                    <span>Slow (120s)</span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 font-medium italic bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    * टिकरको गति कति सेकेन्डमा एक चक्र पूरा गर्ने भन्ने मिलाउनुहोस्। कम सेकेन्ड = छिटो गति।
                   </p>
                 </div>
               </div>
